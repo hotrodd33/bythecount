@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { DiceTables } from "@/components/dice-tables";
 import { ManualEntry } from "@/components/manual-entry";
 import { MlbPhotosToggle } from "@/components/mlb-photos-toggle";
+import { OotpCardsToggle } from "@/components/ootp-cards-toggle";
 import { PlayerPlaque } from "@/components/player-plaque";
 import { PlayerStatsDialog } from "@/components/player-stats-dialog";
 import { ResultDialog } from "@/components/result-dialog";
@@ -243,6 +244,7 @@ export function MatchupScreen({ samples }: { samples: readonly PlayerCard[] }) {
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <MlbPhotosToggle />
+            <OotpCardsToggle />
             <div className="flex flex-wrap gap-2" role="group" aria-label="Play mode">
               <button
                 type="button"

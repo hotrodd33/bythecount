@@ -47,3 +47,8 @@ next-env.d.ts
 /public/player-photos/*
 !/public/player-photos/README.md
 !/public/player-photos/.gitkeep
+
+# local OOTP baseball card templates (never commit copyrighted XML/PNG assets)
+/public/ootp-cards/*
+!/public/ootp-cards/README.md
+!/public/ootp-cards/.gitkeep
