@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { OotpCardCanvas } from "@/components/ootp-card-canvas";
+import { VintageCardBack } from "@/components/vintage-card-back";
 import {
   cardStatSheet,
   countDistribution,
@@ -9,6 +11,7 @@ import {
   playerSourceLinks,
   type CardLine,
 } from "@/lib/engine/card-stats";
+import { useOotpCard } from "@/lib/ootp-cards/use-ootp-card";
 import { formatAvg, formatPercent } from "@/lib/engine/format";
 import { sideLabel } from "@/lib/engine/hands";
 import {
@@ -18,7 +21,7 @@ import {
   type Role,
 } from "@/lib/engine/types";
 
-type StatsTab = "role" | "source";
+type StatsTab = "role" | "source" | "back";
 
 interface PlayerStatsDialogProps {
   card: PlayerCard | null;
@@ -74,6 +77,7 @@ export function PlayerStatsDialog({ card, onClose }: PlayerStatsDialogProps) {
   const [tabState, setTabState] = useState<{ id: string; tab: StatsTab }>({ id: "", tab: "role" });
   const sheet = useMemo(() => (card ? cardStatSheet(card) : null), [card]);
   const tab = card && tabState.id === card.id ? tabState.tab : "role";
+  const ootp = useOotpCard(card);
 
   function selectTab(next: StatsTab) {
     if (!card) return;
@@ -198,11 +202,26 @@ export function PlayerStatsDialog({ card, onClose }: PlayerStatsDialogProps) {
             >
               Source Data
             </button>
+            <button
+              type="button"
+              role="tab"
+              id="stats-tab-back"
+              aria-controls="stats-panel-back"
+              aria-selected={tab === "back"}
+              className={tab === "back" ? "stats-tab stats-tab-active" : "stats-tab"}
+              onClick={() => selectTab("back")}
+            >
+              Card Back
+            </button>
           </div>
 
           <div className="stats-body">
             <div className="stats-main">
-              {tab === "role" ? (
+              {tab === "back" ? (
+                <div role="tabpanel" id="stats-panel-back" aria-labelledby="stats-tab-back">
+                  <CardBackPanel card={card} ootp={ootp} />
+                </div>
+              ) : tab === "role" ? (
                 <div role="tabpanel" id="stats-panel-role" aria-labelledby="stats-tab-role">
                   <SlashTable
                     caption={slashCaption(card.role)}
@@ -305,6 +324,33 @@ export function PlayerStatsDialog({ card, onClose }: PlayerStatsDialogProps) {
         <p className="p-4">Load a player to view statistics and source data.</p>
       )}
     </dialog>
+  );
+}
+
+function CardBackPanel({
+  card,
+  ootp,
+}: {
+  card: PlayerCard;
+  ootp: ReturnType<typeof useOotpCard>;
+}) {
+  const showOotpBack = Boolean(ootp.enabled && ootp.available && ootp.template?.hasBack && ootp.template.backCrop);
+  return (
+    <section className="card-back-panel">
+      <h3 className="font-display text-2xl">Card Back</h3>
+      <p className="mt-1 text-sm text-muted">
+        {showOotpBack
+          ? "OOTP template back, filled with this card’s real season stats. Unavailable counting stats stay blank."
+          : "Vintage card-back preview. Install a local OOTP pack with a two-sided template to render the historical back."}
+      </p>
+      <div className="mt-3">
+        {showOotpBack && ootp.template ? (
+          <OotpCardCanvas card={card} template={ootp.template} side="back" className="ootp-card-canvas-back" />
+        ) : (
+          <VintageCardBack card={card} />
+        )}
+      </div>
+    </section>
   );
 }
 

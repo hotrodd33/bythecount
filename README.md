@@ -32,6 +32,10 @@ Retrosheet seasons use the event file's count field, which is the count before t
 
 The shipped cards are 2024 Aaron Judge, Shohei Ohtani, José Ramírez, Tarik Skubal, and Paul Skenes, plus 1995 Greg Maddux, 1997 Ken Griffey Jr., 1999 Pedro Martínez, and 2001 Barry Bonds.
 
+## OOTP baseball card templates
+
+Plaques can render a locally installed OOTP 21 Historical Baseball Card Templates pack from `public/ootp-cards/`. Unzip the pack so `default_1986.xml`, `images/`, `HOF/`, and `SetsUsed.txt` sit directly in that folder. Those XML/PNG files stay gitignored. When no pack is installed, the app keeps the built-in CSS/SVG card frames. See `public/ootp-cards/README.md`.
+
 ## Player photos
 
 Plaques show an era-matched baseball-card frame for the loaded season. Portraits come from optional local packs in `public/player-photos/` (year folders such as `1995/Greg_Maddux.jpg`, or a single-folder Facepack). Those image files stay gitignored. If no local file is found and **MLB live photos** is on, the app can use MLB's headshot CDN; otherwise it draws a built-in batter or pitcher silhouette. See `public/player-photos/README.md`.

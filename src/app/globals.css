@@ -531,6 +531,119 @@ dialog::backdrop {
   }
 }
 
+.ootp-card-wrap {
+  display: grid;
+  gap: 0.4rem;
+  width: 11.2rem;
+  flex: 0 0 auto;
+}
+
+.ootp-card-wrap-compact {
+  width: 8.4rem;
+}
+
+.player-card-ootp {
+  width: 100%;
+  background: #f4ecd9;
+  border-radius: 0.3rem;
+}
+
+.ootp-card-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: transparent;
+}
+
+.ootp-card-canvas-back {
+  width: min(100%, 22rem);
+  border-radius: 0.35rem;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.18);
+}
+
+.ootp-template-picker {
+  display: grid;
+  gap: 0.15rem;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ootp-template-picker select {
+  min-height: 2.25rem;
+  width: 100%;
+  border-radius: 0.45rem;
+  border: 1px solid rgb(28 22 18 / 0.2);
+  background: #fff;
+  padding: 0 0.4rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.ootp-toggle-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.vintage-card-back {
+  width: min(100%, 22rem);
+  border-radius: 0.45rem;
+  background:
+    linear-gradient(180deg, #f7f1e1, #e6d8b8);
+  border: 3px solid #1d3f66;
+  padding: 0.9rem 1rem 1rem;
+  color: var(--color-ink);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.16);
+}
+
+.vintage-card-back figcaption {
+  display: grid;
+  gap: 0.15rem;
+  border-bottom: 2px solid #8f2d2d;
+  padding-bottom: 0.45rem;
+}
+
+.vintage-card-back figcaption strong {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+}
+
+.vintage-card-back dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+}
+
+.vintage-card-back dt {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+}
+
+.vintage-card-back dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.vintage-card-back p {
+  margin-top: 0.7rem;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--color-muted);
+}
+
+.card-back-panel {
+  min-width: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

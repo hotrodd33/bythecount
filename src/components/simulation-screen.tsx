@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from "react";
 import { MlbPhotosToggle } from "@/components/mlb-photos-toggle";
+import { OotpCardsToggle } from "@/components/ootp-cards-toggle";
 import { PlayerBaseballCard } from "@/components/player-baseball-card";
 import { PlayerStatsDialog } from "@/components/player-stats-dialog";
 import { useExtraCards } from "@/lib/data/extra-cards";
@@ -91,6 +92,7 @@ export function SimulationScreen({ samples }: { samples: readonly PlayerCard[] }
         ) : null}
         <div className="mt-3">
           <MlbPhotosToggle />
+          <OotpCardsToggle />
         </div>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           <label className="text-sm font-bold" htmlFor="sim-pitcher">

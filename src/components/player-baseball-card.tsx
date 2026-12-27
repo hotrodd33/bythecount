@@ -1,24 +1,37 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { OotpCardCanvas } from "@/components/ootp-card-canvas";
+import { OotpTemplatePicker } from "@/components/ootp-template-picker";
 import { PlayerSilhouette } from "@/components/player-silhouette";
 import type { PlayerCard } from "@/lib/engine/types";
+import { useOotpCard } from "@/lib/ootp-cards/use-ootp-card";
 import { cardEraForSeason, cardEraLabel } from "@/lib/photos/era";
 import { useMlbLivePhotos } from "@/lib/photos/preference";
 import { playerPhotoUrlForCard } from "@/lib/photos/url";
 
 type PhotoState = "loading" | "ready" | "missing";
 
-export function PlayerBaseballCard({ card, compact = false }: { card: PlayerCard; compact?: boolean }) {
+export function PlayerBaseballCard({
+  card,
+  compact = false,
+  showPicker = true,
+}: {
+  card: PlayerCard;
+  compact?: boolean;
+  showPicker?: boolean;
+}) {
   const livePhotos = useMlbLivePhotos();
   const src = playerPhotoUrlForCard(card, livePhotos);
   const era = cardEraForSeason(card.season);
+  const ootp = useOotpCard(card);
   const [photoResult, setPhotoResult] = useState<{ src: string; state: PhotoState }>({
     src,
     state: "loading",
   });
   const photoState = photoResult.src === src ? photoResult.state : "loading";
   const roleLabel = card.role === "pitcher" ? "P" : "BAT";
+  const useOotp = Boolean(ootp.enabled && ootp.available && ootp.template);
 
   useEffect(() => {
     let cancelled = false;
@@ -38,6 +51,27 @@ export function PlayerBaseballCard({ card, compact = false }: { card: PlayerCard
       cancelled = true;
     };
   }, [src]);
+
+  if (useOotp && ootp.template) {
+    return (
+      <div className={`ootp-card-wrap${compact ? " ootp-card-wrap-compact" : ""}`}>
+        <figure
+          className={`player-card player-card-ootp${compact ? " player-card-compact" : ""}`}
+          aria-label={`${card.name} ${card.season} OOTP card`}
+        >
+          <OotpCardCanvas card={card} template={ootp.template} side="front" compact={compact} />
+        </figure>
+        {showPicker ? (
+          <OotpTemplatePicker
+            season={card.season}
+            role={card.role}
+            templates={ootp.templates}
+            value={ootp.templateId}
+          />
+        ) : null}
+      </div>
+    );
+  }
 
   return (
     <figure
