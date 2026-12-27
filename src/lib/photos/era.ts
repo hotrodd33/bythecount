@@ -8,6 +8,7 @@ export const CARD_ERAS = [
 
 export type CardEra = (typeof CARD_ERAS)[number];
 
+/** Coarse fallback frames. Seasons 1980–1999 use year-specific layouts from getCardDesign. */
 export function cardEraForSeason(season: number): CardEra {
   if (season < 1960) return "classic-1950s";
   if (season <= 1979) return "vintage-60s-70s";

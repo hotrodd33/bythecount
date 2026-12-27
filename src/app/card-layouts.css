@@ -1,0 +1,821 @@
+.player-card {
+  container-type: inline-size;
+  container-name: player-card;
+  --card-primary: #1d3f66;
+  --card-secondary: #8f2d2d;
+  --card-ink: #f7f1e4;
+}
+
+.player-card-name {
+  overflow-wrap: anywhere;
+}
+
+.player-card.player-card-y1980,
+.player-card.player-card-y1981,
+.player-card.player-card-y1982,
+.player-card.player-card-y1983,
+.player-card.player-card-y1984,
+.player-card.player-card-y1985,
+.player-card.player-card-y1988,
+.player-card.player-card-y1989,
+.player-card.player-card-y1991,
+.player-card.player-card-y1992,
+.player-card.player-card-y1996,
+.player-card.player-card-y1997,
+.player-card.player-card-y1999 {
+  background: #f7f4ea;
+  color: #1c1612;
+}
+
+.player-card.player-card-y1980 {
+  border: 8px solid #f4f0e4;
+  box-shadow:
+    inset 0 0 0 1px #d8d0bc,
+    0 10px 24px rgb(0 0 0 / 0.22);
+}
+
+.player-card.player-card-y1980 .player-card-photo {
+  margin: 1.15rem 0.35rem 0;
+  border: 1px solid #1c1612;
+}
+
+.card-pennant-1980 {
+  position: absolute;
+  top: 0.28rem;
+  right: -0.15rem;
+  left: 0.55rem;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  gap: 0.3rem;
+  padding: 0.18rem 0.55rem 0.22rem 0.7rem;
+  background: linear-gradient(105deg, var(--card-primary) 0 62%, var(--card-secondary) 62% 100%);
+  color: var(--card-ink);
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  clip-path: polygon(0 0, 100% 0, 94% 100%, 6% 100%);
+  transform: rotate(-3deg);
+}
+
+.card-ball-1980 {
+  position: absolute;
+  right: 0.28rem;
+  bottom: 2.35rem;
+  z-index: 2;
+  width: 1.35rem;
+  height: 1.35rem;
+}
+
+.player-card.player-card-y1980 .player-card-plate {
+  margin: 0.28rem 0.3rem 0.3rem;
+  background: #f7f4ea;
+  border-top: 3px solid var(--card-primary);
+  text-align: center;
+}
+
+.player-card.player-card-y1981 {
+  border: 9px solid #fbf8f0;
+  border-radius: 0.2rem;
+}
+
+.player-card.player-card-y1981 .player-card-photo {
+  margin: 0.28rem;
+  overflow: hidden;
+  border-radius: 0.55rem;
+}
+
+.card-cap-1981 {
+  position: absolute;
+  bottom: 2.15rem;
+  left: 0.28rem;
+  z-index: 2;
+  width: 1.7rem;
+  height: 1.2rem;
+  color: var(--card-primary);
+}
+
+.card-chip-1981 {
+  position: absolute;
+  top: 0.28rem;
+  right: 0.28rem;
+  z-index: 2;
+  background: var(--card-secondary);
+  color: var(--card-ink);
+  padding: 0.05rem 0.28rem;
+  font-size: 0.55rem;
+  font-weight: 800;
+}
+
+.player-card.player-card-y1981 .player-card-plate {
+  margin: 0 0.28rem 0.28rem 1.7rem;
+  background: var(--card-primary);
+  color: var(--card-ink);
+  text-align: right;
+}
+
+.player-card.player-card-y1982 {
+  border: 8px solid #f7f4ea;
+  padding: 0 0 0 0.7rem;
+}
+
+.player-card.player-card-y1982::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0.72rem;
+  background: linear-gradient(180deg, var(--card-primary), var(--card-secondary));
+}
+
+.player-card.player-card-y1982::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 0.72rem;
+  background: var(--card-secondary);
+}
+
+.card-stick-1982 {
+  position: absolute;
+  bottom: 0.08rem;
+  left: 0.08rem;
+  z-index: 2;
+  color: #f7f1e4;
+  font-size: 0.48rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.player-card.player-card-y1982 .player-card-photo {
+  margin: 0.28rem 0.28rem 0 0;
+}
+
+.player-card.player-card-y1982 .player-card-plate {
+  margin: 0.2rem 0.28rem 0.85rem 0;
+  background: #1c1612;
+  color: #f7f1e4;
+}
+
+.player-card.player-card-y1982 .player-card-name {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.player-card.player-card-y1983 {
+  border: 8px solid #fbf8f0;
+}
+
+.player-card.player-card-y1983 .player-card-photo {
+  margin: 0.32rem;
+  border: 2px solid var(--card-primary);
+}
+
+.card-trim-1983 {
+  position: absolute;
+  inset: 0.18rem;
+  border: 1px solid var(--card-secondary);
+  pointer-events: none;
+}
+
+.card-circle-1983 {
+  position: absolute;
+  bottom: 2.2rem;
+  left: 0.22rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 2px solid #f7f4ea;
+  border-radius: 999px;
+  background: var(--card-primary);
+  color: var(--card-ink);
+  font-size: 0.48rem;
+  font-weight: 800;
+}
+
+.player-card.player-card-y1983 .player-card-plate {
+  margin: 0 0.28rem 0.28rem;
+  border-top: 2px solid var(--card-secondary);
+  text-align: center;
+}
+
+.player-card.player-card-y1984 {
+  border: 7px solid #f7f4ea;
+  padding-left: 1.15rem;
+}
+
+.card-sidebar-1984 {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  background: var(--card-primary);
+  color: var(--card-ink);
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.card-square-1984 {
+  position: absolute;
+  bottom: 2.25rem;
+  left: 1.28rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  background: var(--card-secondary);
+  color: var(--card-ink);
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.player-card.player-card-y1984 .player-card-photo {
+  margin: 0.28rem 0.28rem 0 0;
+}
+
+.player-card.player-card-y1984 .player-card-plate {
+  margin: 0.22rem 0.28rem 0.28rem 0;
+  background: #1c1612;
+  color: #f7f1e4;
+}
+
+.player-card.player-card-y1985 {
+  border: 8px solid #fbf8f0;
+}
+
+.player-card.player-card-y1985 .player-card-photo {
+  margin: 0.28rem;
+}
+
+.card-ribbon-1985 {
+  position: absolute;
+  bottom: 3.15rem;
+  left: -0.15rem;
+  z-index: 2;
+  padding: 0.16rem 0.7rem 0.16rem 0.45rem;
+  background: linear-gradient(120deg, var(--card-primary) 0 55%, var(--card-secondary) 55% 100%);
+  color: var(--card-ink);
+  font-size: 0.5rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  clip-path: polygon(0 0, 100% 18%, 92% 100%, 0 82%);
+}
+
+.player-card.player-card-y1985 .player-card-plate {
+  margin: 0 0.28rem 0.28rem;
+  background: var(--card-primary);
+  color: var(--card-ink);
+}
+
+.player-card.player-card-y1986 {
+  background: #111;
+  color: #f7f1e4;
+  border: 6px solid #111;
+}
+
+.card-header-1986 {
+  display: block;
+  padding: 0.28rem 0.3rem 0.2rem;
+  color: #f7f1e4;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.player-card.player-card-y1986 .player-card-photo {
+  margin: 0 0.28rem;
+  border: 2px solid #f7f4ea;
+}
+
+.player-card.player-card-y1986 .player-card-plate {
+  margin-top: 0.28rem;
+  background: #f7f4ea;
+  color: #1c1612;
+  text-align: center;
+}
+
+.player-card.player-card-y1986 .player-card-name {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.player-card.player-card-y1987 {
+  padding: 0.42rem;
+  background:
+    repeating-linear-gradient(
+      92deg,
+      #8a5428 0 3px,
+      #a56a34 3px 6px,
+      #7a4922 6px 8px,
+      #b5793d 8px 11px
+    );
+}
+
+.player-card.player-card-y1987 .player-card-photo {
+  background: #f4ecd9;
+}
+
+.card-ribbon-1987 {
+  position: absolute;
+  top: 0.7rem;
+  left: -1.15rem;
+  z-index: 2;
+  width: 4.6rem;
+  transform: rotate(-32deg);
+  background: #8f2d2d;
+  color: #f7f1e4;
+  text-align: center;
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.player-card.player-card-y1987 .player-card-plate {
+  margin-top: 0.28rem;
+  background: #f7f4ea;
+  color: #1c1612;
+}
+
+.player-card.player-card-y1988 {
+  border: 8px solid #f7f4ea;
+}
+
+.card-topname-1988 {
+  display: block;
+  padding: 0.22rem 0.28rem 0.12rem;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.player-card.player-card-y1988 .player-card-photo {
+  margin: 0 0.28rem;
+}
+
+.card-slash-1988 {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  width: 2.4rem;
+  height: 2.4rem;
+  background: linear-gradient(135deg, transparent 48%, var(--card-primary) 48% 72%, var(--card-secondary) 72%);
+}
+
+.player-card.player-card-y1988 .player-card-plate {
+  margin: 0.2rem 0.28rem 0.28rem;
+  text-align: center;
+}
+
+.player-card.player-card-y1988 .player-card-name {
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.player-card.player-card-y1989 {
+  border: 8px solid #fbf8f0;
+}
+
+.player-card.player-card-y1989 .player-card-photo {
+  margin: 0.28rem 0.28rem 0;
+}
+
+.card-triangle-1989 {
+  position: absolute;
+  right: 0.2rem;
+  bottom: 2.15rem;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  border-right: 0.85rem solid var(--card-secondary);
+  border-bottom: 0.85rem solid transparent;
+  transform: rotate(12deg);
+}
+
+.card-ribbon-1989 {
+  position: absolute;
+  right: 0.7rem;
+  bottom: 2.05rem;
+  left: 0.35rem;
+  z-index: 2;
+  padding: 0.16rem 0.4rem;
+  background: var(--card-primary);
+  color: var(--card-ink);
+  font-size: 0.52rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: center;
+  clip-path: polygon(0 18%, 8% 0, 92% 0, 100% 18%, 100% 100%, 0 100%);
+}
+
+.player-card.player-card-y1989 .player-card-plate {
+  margin: 0.85rem 0.28rem 0.28rem;
+  background: #1c1612;
+  color: #f7f1e4;
+}
+
+.player-card.player-card-y1990 {
+  padding: 0.38rem;
+  background:
+    linear-gradient(#f2c14e, #f2c14e) top / 100% 0.38rem no-repeat,
+    linear-gradient(#d7263d, #d7263d) bottom / 100% 0.38rem no-repeat,
+    linear-gradient(#1d4e89, #1d4e89) left / 0.38rem 100% no-repeat,
+    linear-gradient(#2a9d8f, #2a9d8f) right / 0.38rem 100% no-repeat,
+    #111;
+}
+
+.card-keyline-1990 {
+  position: absolute;
+  inset: 0.38rem;
+  border: 2px solid #111;
+  pointer-events: none;
+}
+
+.player-card.player-card-y1990 .player-card-photo {
+  margin: 0.12rem;
+  border: 2px solid #111;
+}
+
+.player-card.player-card-y1990 .player-card-plate {
+  margin: 0.12rem;
+  background: #111;
+  color: #f7f1e4;
+  clip-path: polygon(0 18%, 100% 0, 100% 100%, 0 100%);
+}
+
+.player-card.player-card-y1991 {
+  border: 8px solid #f7f4ea;
+}
+
+.player-card.player-card-y1991 .player-card-photo {
+  margin: 0.28rem;
+  box-shadow: inset 0 0 0 1px var(--card-primary);
+}
+
+.card-arch-1991 {
+  position: absolute;
+  top: 0.22rem;
+  left: 50%;
+  z-index: 2;
+  min-width: 3.4rem;
+  padding: 0.18rem 0.45rem 0.28rem;
+  background: var(--card-primary);
+  color: var(--card-ink);
+  font-size: 0.5rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-align: center;
+  border-radius: 0 0 1.2rem 1.2rem;
+  transform: translateX(-50%);
+}
+
+.player-card.player-card-y1991 .player-card-plate {
+  margin: 0 0.28rem 0.28rem;
+  border-top: 1px solid var(--card-secondary);
+}
+
+.player-card.player-card-y1991 .player-card-name {
+  font-style: italic;
+  font-weight: 800;
+}
+
+.player-card.player-card-y1992 {
+  border: 8px solid #fbf8f0;
+}
+
+.player-card.player-card-y1992 .player-card-photo {
+  margin: 0.28rem;
+}
+
+.card-confetti-1992 {
+  position: absolute;
+  z-index: 2;
+  width: 1.8rem;
+  height: 1.8rem;
+  background: repeating-linear-gradient(
+    -32deg,
+    var(--card-primary) 0 3px,
+    var(--card-secondary) 3px 6px,
+    #f2c14e 6px 8px
+  );
+}
+
+.card-confetti-tl {
+  top: 0.18rem;
+  left: 0.18rem;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.card-confetti-br {
+  right: 0.18rem;
+  bottom: 2.15rem;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.player-card.player-card-y1992 .player-card-plate {
+  margin: 0 0.28rem 0.28rem;
+  background: #1c1612;
+  color: #f7f1e4;
+}
+
+.player-card.player-card-y1992 .player-card-name {
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.player-card.player-card-y1993 {
+  background: #1c1612;
+  border: 3px solid #f7f4ea;
+  color: #f7f1e4;
+}
+
+.player-card.player-card-y1993 .player-card-photo {
+  aspect-ratio: 3 / 4;
+}
+
+.card-goldrule-1993 {
+  position: absolute;
+  right: 0;
+  bottom: 2.55rem;
+  left: 0;
+  z-index: 2;
+  height: 0.18rem;
+  background: linear-gradient(90deg, #8a6a2f, #e6c77a, #8a6a2f);
+}
+
+.player-card.player-card-y1993 .player-card-plate {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 0.7rem 0.4rem 0.4rem;
+  background: linear-gradient(115deg, #1c1612 0 58%, #c6a15b 58% 100%);
+  clip-path: polygon(0 22%, 100% 0, 100% 100%, 0 100%);
+}
+
+.player-card.player-card-y1993 .player-card-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.player-card.player-card-y1994 {
+  background: #f7f4ea;
+  border: 3px solid #f7f4ea;
+}
+
+.player-card.player-card-y1994 .player-card-photo {
+  margin: 0.22rem;
+}
+
+.card-wedge-1994 {
+  position: absolute;
+  z-index: 2;
+  width: 1.7rem;
+  height: 1.7rem;
+}
+
+.card-wedge-tl {
+  top: 0;
+  left: 0;
+  background: var(--card-primary);
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.card-wedge-br {
+  right: 0;
+  bottom: 0;
+  background: var(--card-secondary);
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
+}
+
+.player-card.player-card-y1994 .player-card-plate {
+  margin: 0 0.22rem 0.22rem;
+  background: linear-gradient(180deg, #d9d3c4, #8d8778);
+  color: #1c1612;
+  box-shadow: inset 0 1px 0 #f7f1e4;
+}
+
+.player-card.player-card-y1995 {
+  background: #111;
+  color: #f7f1e4;
+}
+
+.player-card.player-card-y1995 .player-card-photo {
+  aspect-ratio: 3 / 4;
+}
+
+.card-metalrule-1995 {
+  position: absolute;
+  right: 0;
+  bottom: 2.7rem;
+  left: 0;
+  z-index: 2;
+  height: 0.16rem;
+  background: linear-gradient(90deg, #c0c6ce, #e6c77a, #c0c6ce);
+}
+
+.player-card.player-card-y1995 .player-card-plate {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 0.85rem 0.4rem 0.4rem;
+  background:
+    linear-gradient(180deg, transparent, rgb(17 17 17 / 0.2) 20%),
+    linear-gradient(100deg, var(--card-primary) 0 42%, #1c1612 42% 70%, var(--card-secondary) 70%);
+  clip-path: polygon(0 28%, 18% 12%, 100% 0, 100% 100%, 0 100%);
+}
+
+.player-card.player-card-y1996 {
+  border: 8px solid #f7f4ea;
+}
+
+.player-card.player-card-y1996 .player-card-photo {
+  margin: 0.32rem 0.32rem 0.32rem 0.7rem;
+  overflow: hidden;
+  border: 1px solid #d8d0bc;
+  border-radius: 0.55rem;
+}
+
+.card-sidetab-1996 {
+  position: absolute;
+  top: 1.1rem;
+  left: 0;
+  z-index: 2;
+  padding: 0.35rem 0.12rem;
+  background: var(--card-primary);
+  color: var(--card-ink);
+  font-size: 0.48rem;
+  font-weight: 800;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+}
+
+.player-card.player-card-y1996 .player-card-plate {
+  margin: 0 0.32rem 0.28rem;
+  border-top: 1px solid #c6a15b;
+  text-align: center;
+}
+
+.player-card.player-card-y1997 {
+  border: 8px solid #fbf8f0;
+}
+
+.player-card.player-card-y1997 .player-card-photo {
+  margin: 0.28rem;
+}
+
+.card-badge-1997 {
+  position: absolute;
+  top: 0.22rem;
+  left: 0.22rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 1.55rem;
+  height: 1.55rem;
+  background: #1c1612;
+  color: #e6c77a;
+  border: 1px solid #c6a15b;
+  font-size: 0.46rem;
+  font-weight: 800;
+}
+
+.player-card.player-card-y1997 .player-card-plate {
+  margin: 0 0.28rem 0.28rem;
+  background: #1c1612;
+  color: #f7f1e4;
+  box-shadow: inset 0 0 0 1px #c6a15b;
+}
+
+.player-card.player-card-y1998 {
+  background: #2b3138;
+  color: #f7f1e4;
+}
+
+.player-card.player-card-y1998 .player-card-photo {
+  aspect-ratio: 3 / 4;
+}
+
+.card-geo-1998 {
+  position: absolute;
+  top: 0.28rem;
+  right: 0.28rem;
+  z-index: 2;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid #c0c6ce;
+  transform: rotate(45deg);
+}
+
+.player-card.player-card-y1998 .player-card-plate {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  padding: 0.8rem 0.4rem 0.4rem;
+  background: linear-gradient(118deg, #8d959e 0 46%, #4b5560 46% 100%);
+  clip-path: polygon(0 26%, 100% 0, 100% 100%, 0 100%);
+}
+
+.player-card.player-card-y1999 {
+  border: 3px solid #f7f4ea;
+  background: #f7f4ea;
+}
+
+.player-card.player-card-y1999 .player-card-photo {
+  margin: 0.18rem;
+}
+
+.card-diamond-1999 {
+  position: absolute;
+  right: 0.28rem;
+  bottom: 2.2rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 1.45rem;
+  height: 1.45rem;
+  background: var(--card-secondary);
+  color: var(--card-ink);
+  font-size: 0.42rem;
+  font-weight: 800;
+  transform: rotate(45deg);
+}
+
+.card-diamond-1999 span {
+  transform: rotate(-45deg);
+}
+
+.player-card.player-card-y1999 .player-card-plate {
+  display: grid;
+  grid-template-columns: 1fr;
+  margin: 0 0.18rem 0.18rem;
+  background: linear-gradient(90deg, var(--card-primary) 0 62%, var(--card-secondary) 62%);
+  color: var(--card-ink);
+}
+
+.player-card.player-card-y1999 .player-card-name {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.player-card-compact .card-pennant-1980,
+.player-card-compact .card-header-1986,
+.player-card-compact .card-topname-1988,
+.player-card-compact .card-ribbon-1985,
+.player-card-compact .card-ribbon-1989,
+.player-card-compact .card-arch-1991 {
+  font-size: 0.46rem;
+}
+
+.player-card-compact .card-ball-1980,
+.player-card-compact .card-circle-1983,
+.player-card-compact .card-badge-1997,
+.player-card-compact .card-diamond-1999 {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.player-card-compact.player-card.player-card-y1984 {
+  padding-left: 0.95rem;
+}
+
+.player-card-compact .card-sidebar-1984 {
+  width: 0.95rem;
+  font-size: 0.44rem;
+}
+
+@container player-card (max-width: 8rem) {
+  .player-card-name {
+    font-size: 0.72rem;
+  }
+
+  .player-card-meta {
+    font-size: 0.52rem;
+  }
+}

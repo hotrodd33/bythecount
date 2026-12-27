@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
+import { CardOrnaments } from "@/components/card-ornaments";
 import { PlayerSilhouette } from "@/components/player-silhouette";
 import type { PlayerCard } from "@/lib/engine/types";
-import { cardEraForSeason, cardEraLabel } from "@/lib/photos/era";
+import { getCardDesign } from "@/lib/photos/card-design";
 import { useMlbLivePhotos } from "@/lib/photos/preference";
+import { teamPalette } from "@/lib/photos/team-palette";
 import { playerPhotoUrlForCard } from "@/lib/photos/url";
 
 type PhotoState = "loading" | "ready" | "missing";
@@ -12,13 +14,13 @@ type PhotoState = "loading" | "ready" | "missing";
 export function PlayerBaseballCard({ card, compact = false }: { card: PlayerCard; compact?: boolean }) {
   const livePhotos = useMlbLivePhotos();
   const src = playerPhotoUrlForCard(card, livePhotos);
-  const era = cardEraForSeason(card.season);
+  const design = getCardDesign(card.season);
+  const palette = teamPalette(card.team);
   const [photoResult, setPhotoResult] = useState<{ src: string; state: PhotoState }>({
     src,
     state: "loading",
   });
   const photoState = photoResult.src === src ? photoResult.state : "loading";
-  const roleLabel = card.role === "pitcher" ? "P" : "BAT";
 
   useEffect(() => {
     let cancelled = false;
@@ -39,12 +41,22 @@ export function PlayerBaseballCard({ card, compact = false }: { card: PlayerCard
     };
   }, [src]);
 
+  const paletteStyle = {
+    "--card-primary": palette.primary,
+    "--card-secondary": palette.secondary,
+    "--card-ink": palette.ink,
+  } as CSSProperties;
+
   return (
     <figure
-      className={`player-card player-card-${era}${compact ? " player-card-compact" : ""}`}
-      data-era={era}
-      aria-label={`${card.name} ${card.season} ${cardEraLabel(era)} card`}
+      className={`player-card ${design.className}${compact ? " player-card-compact" : ""}`}
+      data-era={design.id}
+      data-design={design.id}
+      data-season={card.season}
+      style={paletteStyle}
+      aria-label={`${card.name} ${card.season} ${design.label} card`}
     >
+      <CardOrnaments designId={design.id} card={card} />
       <div className="player-card-photo">
         {photoState === "ready" ? (
           // Dynamic local/CDN portraits are served by /api/player-photo, so a plain img is the right fit.
@@ -53,9 +65,6 @@ export function PlayerBaseballCard({ card, compact = false }: { card: PlayerCard
         ) : (
           <PlayerSilhouette role={card.role} name={card.name} />
         )}
-        {era === "vintage-60s-70s" ? <span className="player-card-corner">{roleLabel}</span> : null}
-        {era === "woodgrain-1980s" ? <span className="player-card-ribbon">{card.season}</span> : null}
-        {era === "classic-1950s" ? <span className="player-card-year">{card.season}</span> : null}
       </div>
       <figcaption className="player-card-plate">
         <span className="player-card-name">{card.name}</span>
@@ -65,7 +74,6 @@ export function PlayerBaseballCard({ card, compact = false }: { card: PlayerCard
           {` · ${card.role === "pitcher" ? "Pitcher" : "Batter"}`}
         </span>
       </figcaption>
-      {era === "modern" ? <span className="player-card-pill">{card.season}</span> : null}
     </figure>
   );
 }
