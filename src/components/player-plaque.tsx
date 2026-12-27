@@ -28,9 +28,10 @@ interface PlayerPlaqueProps {
   selected: PlayerCard | null;
   onSelect: (id: string) => void;
   onCard: (card: PlayerCard) => void;
+  onOpenStats: (card: PlayerCard) => void;
 }
 
-export function PlayerPlaque({ role, cards, selected, onSelect, onCard }: PlayerPlaqueProps) {
+export function PlayerPlaque({ role, cards, selected, onSelect, onCard, onOpenStats }: PlayerPlaqueProps) {
   const [name, setName] = useState("");
   const [season, setSeason] = useState(role === "pitcher" ? "2024" : "2024");
   const [status, setStatus] = useState<string | null>(null);
@@ -127,7 +128,24 @@ export function PlayerPlaque({ role, cards, selected, onSelect, onCard }: Player
   return (
     <article className="plaque p-4">
       <p className="text-xs font-bold tracking-[0.18em] text-muted uppercase">{role}</p>
-      <h2 className="font-display text-4xl leading-none">{selected?.name ?? "Choose a player"}</h2>
+      <h2 className="font-display text-4xl leading-none">
+        {selected ? (
+          <button
+            type="button"
+            className="player-name-link"
+            aria-haspopup="dialog"
+            aria-label={`View statistics and source for ${selected.name}`}
+            onClick={() => onOpenStats(selected)}
+          >
+            {selected.name}
+          </button>
+        ) : (
+          "Choose a player"
+        )}
+      </h2>
+      {selected ? (
+        <p className="mt-1 text-sm text-muted">Click the name for statistics and the statistical source.</p>
+      ) : null}
       {selected ? (
         <p className="mt-2 flex flex-wrap gap-2">
           <span className="badge badge-hand">{selected.season}</span>
