@@ -12,6 +12,7 @@ import {
   parseSetsUsed,
   parseTemplateFilename,
 } from "@/lib/ootp-cards/discover";
+import { applyTrialpha, drawOotpCard } from "@/lib/ootp-cards/draw";
 import { resolveOotpImage, resetImageIndexCache } from "@/lib/ootp-cards/images";
 import { parseOotpXml, sortOotpElements } from "@/lib/ootp-cards/parse";
 import {
@@ -28,6 +29,7 @@ import {
   textReferencesIncompatibleStats,
 } from "@/lib/ootp-cards/tokens";
 import type { PlayerCard } from "@/lib/engine/types";
+import type { OotpTemplateDescriptor } from "@/lib/ootp-cards/types";
 
 function crc32(bytes: Buffer): number {
   let crc = 0xffffffff;
@@ -99,6 +101,176 @@ const SAMPLE_XML = `<?xml version="1.0" encoding="ISO-8859-1"?>
   </ELEMENTS>
 </PICTURE>
 `;
+
+interface FakeBitmap {
+  width: number;
+  height: number;
+  naturalWidth: number;
+  naturalHeight: number;
+  pixels: Uint8ClampedArray;
+}
+
+interface DrawCall {
+  dx: number;
+  dy: number;
+  dw: number;
+  dh: number;
+}
+
+class FakeCanvas {
+  drawCalls: DrawCall[] = [];
+  arcs: number[] = [];
+  pixels: Uint8ClampedArray<ArrayBuffer> = new Uint8ClampedArray(0);
+  private _width = 0;
+  private _height = 0;
+
+  get width(): number {
+    return this._width;
+  }
+
+  set width(value: number) {
+    this._width = value;
+    this.resetPixels();
+  }
+
+  get height(): number {
+    return this._height;
+  }
+
+  set height(value: number) {
+    this._height = value;
+    this.resetPixels();
+  }
+
+  private resetPixels(): void {
+    this.pixels = new Uint8ClampedArray(Math.max(1, this._width) * Math.max(1, this._height) * 4);
+  }
+
+  getContext(): CanvasRenderingContext2D {
+    return createFakeContext(this);
+  }
+
+  resetPixelsIfNeeded(): void {
+    const needed = Math.max(1, this._width) * Math.max(1, this._height) * 4;
+    if (this.pixels.length !== needed) this.resetPixels();
+  }
+}
+
+function createFakeContext(canvas: FakeCanvas): CanvasRenderingContext2D {
+  const ctx = {
+    canvas,
+    fillStyle: "#000",
+    strokeStyle: "#000",
+    lineWidth: 1,
+    font: "12px sans-serif",
+    textAlign: "left",
+    textBaseline: "alphabetic",
+    drawImage(image: FakeBitmap | FakeCanvas, ...args: number[]) {
+      let dx = 0;
+      let dy = 0;
+      let dw = "naturalWidth" in image ? image.naturalWidth : image.width;
+      let dh = "naturalHeight" in image ? image.naturalHeight : image.height;
+      if (args.length === 2) {
+        dx = args[0] ?? 0;
+        dy = args[1] ?? 0;
+      } else if (args.length === 4) {
+        dx = args[0] ?? 0;
+        dy = args[1] ?? 0;
+        dw = args[2] ?? dw;
+        dh = args[3] ?? dh;
+      } else if (args.length === 8) {
+        dx = args[4] ?? 0;
+        dy = args[5] ?? 0;
+        dw = args[6] ?? dw;
+        dh = args[7] ?? dh;
+      }
+      canvas.drawCalls.push({ dx, dy, dw, dh });
+      const sourcePixels = "pixels" in image ? image.pixels : null;
+      const sourceWidth = "naturalWidth" in image ? image.naturalWidth : image.width;
+      const sourceHeight = "naturalHeight" in image ? image.naturalHeight : image.height;
+      if (!sourcePixels || sourceWidth <= 0 || sourceHeight <= 0) return;
+      canvas.resetPixelsIfNeeded();
+      for (let y = 0; y < dh; y += 1) {
+        for (let x = 0; x < dw; x += 1) {
+          const sx = Math.min(sourceWidth - 1, Math.floor((x / Math.max(1, dw)) * sourceWidth));
+          const sy = Math.min(sourceHeight - 1, Math.floor((y / Math.max(1, dh)) * sourceHeight));
+          const si = (sy * sourceWidth + sx) * 4;
+          const tx = Math.round(dx + x);
+          const ty = Math.round(dy + y);
+          if (tx < 0 || ty < 0 || tx >= canvas.width || ty >= canvas.height) continue;
+          const di = (ty * canvas.width + tx) * 4;
+          canvas.pixels[di] = sourcePixels[si] ?? 0;
+          canvas.pixels[di + 1] = sourcePixels[si + 1] ?? 0;
+          canvas.pixels[di + 2] = sourcePixels[si + 2] ?? 0;
+          canvas.pixels[di + 3] = sourcePixels[si + 3] ?? 0;
+        }
+      }
+    },
+    getImageData(_x: number, _y: number, width: number, height: number) {
+      canvas.resetPixelsIfNeeded();
+      return { data: canvas.pixels, width, height };
+    },
+    putImageData(image: { data: Uint8ClampedArray }) {
+      canvas.pixels = new Uint8ClampedArray(image.data);
+    },
+    clearRect() {},
+    save() {},
+    restore() {},
+    translate() {},
+    beginPath() {},
+    rect() {},
+    clip() {},
+    fill() {},
+    stroke() {},
+    fillRect() {},
+    fillText() {},
+    scale() {},
+    moveTo() {},
+    quadraticCurveTo() {},
+    closePath() {},
+    arc(_x: number, _y: number, radius: number) {
+      canvas.arcs.push(radius);
+    },
+    measureText(text: string) {
+      return { width: text.length * 8 };
+    },
+  };
+  return ctx as unknown as CanvasRenderingContext2D;
+}
+
+function fakeBitmap(width: number, height: number, paint: (x: number, y: number) => [number, number, number, number]): FakeBitmap {
+  const pixels = new Uint8ClampedArray(width * height * 4);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const [r, g, b, a] = paint(x, y);
+      const i = (y * width + x) * 4;
+      pixels[i] = r;
+      pixels[i + 1] = g;
+      pixels[i + 2] = b;
+      pixels[i + 3] = a;
+    }
+  }
+  return { width, height, naturalWidth: width, naturalHeight: height, pixels };
+}
+
+function installCanvasMock(): () => void {
+  const originalDocument = globalThis.document;
+  Object.defineProperty(globalThis, "document", {
+    configurable: true,
+    value: {
+      createElement(tag: string) {
+        if (tag === "canvas") return new FakeCanvas();
+        throw new Error(`unexpected element ${tag}`);
+      },
+    },
+  });
+  return () => {
+    Object.defineProperty(globalThis, "document", {
+      configurable: true,
+      value: originalDocument,
+    });
+  };
+}
 
 function batter(): PlayerCard {
   const card = SAMPLE_CARDS.find((item) => item.role === "batter");
@@ -219,6 +391,41 @@ describe("front and back crop computation", () => {
     expect(crops.hasBack).toBe(true);
     expect(crops.backCrop?.height).toBeGreaterThan(200);
   });
+
+  it("keeps accurate 537x311 front and back crops when frame PNGs omit width and height", () => {
+    const xml = `<PICTURE width="537" height="311">
+      <ELEMENTS>
+        <!-- Personal Data - Back -->
+        <ELEMENT type="image" x="0" y="0" zorder="10" content="frame.png" />
+        <ELEMENT type="image" x="12" y="28" width="198" height="220" content="PICTURE" zorder="0" />
+        <ELEMENT type="image" x="21" y="235" zorder="50" align="center" content="TEAM_LOGO_60" />
+        <ELEMENT type="text" x="10" y="270" width="200" height="24" content="[%PERSON_NAME]" zorder="5" />
+        <ELEMENT type="text" x="240" y="40" width="280" height="80" content="[%SEASON_AB]" zorder="5" />
+      </ELEMENTS>
+    </PICTURE>`;
+    const parsed = parseOotpXml(xml, "default_1995");
+    expect(parsed.elements.find((element) => element.content === "frame.png")).toMatchObject({
+      width: 0,
+      height: 0,
+    });
+    expect(parsed.hasBack).toBe(true);
+    expect(parsed.frontCrop.x).toBe(0);
+    expect(parsed.frontCrop.width).toBeGreaterThanOrEqual(198);
+    expect(parsed.frontCrop.width).toBeLessThanOrEqual(226);
+    expect(parsed.backCrop).not.toBeNull();
+    expect(parsed.backCrop?.x).toBeGreaterThanOrEqual(220);
+    expect(parsed.frontCrop.height).toBeGreaterThan(200);
+    expect(parsed.backCrop?.height).toBeGreaterThan(200);
+
+    const withFrame = parseOotpXml(xml, "default_1995", { x: 0, y: 0, width: 537, height: 311 });
+    expect(withFrame.hasBack).toBe(true);
+    expect(withFrame.frontCrop.x).toBe(0);
+    expect(withFrame.frontCrop.width).toBeGreaterThanOrEqual(198);
+    expect(withFrame.frontCrop.width).toBeLessThanOrEqual(226);
+    expect(withFrame.frontCrop.height).toBeGreaterThan(200);
+    expect(withFrame.backCrop?.height).toBeGreaterThan(200);
+    expect(withFrame.backCrop?.x).toBeGreaterThanOrEqual(220);
+  });
 });
 
 describe("year resolution and SetsUsed labeling", () => {
@@ -234,6 +441,26 @@ describe("year resolution and SetsUsed labeling", () => {
       yearEnd: 1886,
     });
     expect(parseTemplateFilename("default.xml", "default.xml", false)?.kind).toBe("undated");
+    expect(parseTemplateFilename("1986 Fleer_500_hr.xml", "1986 Fleer_500_hr.xml", false)).toMatchObject({
+      prefix: "Fleer_500_hr",
+      year: 1986,
+      kind: "exact",
+    });
+  });
+
+  it("does not leak space-separated 1986 Fleer templates into a 1995 season", () => {
+    const root = fixtureRoot();
+    writeXml(root, "default_1995.xml", SAMPLE_XML);
+    writeXml(root, "1986 Fleer_500_hr.xml", SAMPLE_XML.replace("Front.PNG", "fleer-500.png"));
+    writeXml(root, "1986 Fleer_3000_hits.xml", SAMPLE_XML.replace("Front.PNG", "fleer-hits.png"));
+    writeXml(root, "1986 Fleer_300_wins.xml", SAMPLE_XML.replace("Front.PNG", "fleer-wins.png"));
+
+    const season1995 = discoverTemplatesForSeason(1995, "season", root);
+    expect(season1995.templates.some((template) => /Fleer/i.test(template.filename))).toBe(false);
+    expect(season1995.templates.some((template) => template.filename === "default_1995.xml")).toBe(true);
+
+    const season1986 = discoverTemplatesForSeason(1986, "season", root);
+    expect(season1986.templates.some((template) => template.filename === "1986 Fleer_500_hr.xml")).toBe(true);
   });
 
   it("reads SetsUsed.txt labels and prefers exact year over the narrowest range", () => {
@@ -337,5 +564,82 @@ describe("path traversal and case-insensitive images", () => {
     expect(resolveOotpImage("front.png", images)).toBe(path.resolve(images, "Front.PNG"));
     expect(resolveOotpImage("../Front.PNG", images)).toBeNull();
     expect(resolveOotpImage("missing.png", images)).toBeNull();
+  });
+});
+
+describe("card drawing for omitted sizes and trialpha", () => {
+  it("draws a frame PNG with no width/height at the image natural dimensions", async () => {
+    const restore = installCanvasMock();
+    try {
+      const xml = `<PICTURE width="223" height="311">
+        <ELEMENTS>
+          <ELEMENT type="image" x="0" y="0" zorder="10" content="frame.png" />
+        </ELEMENTS>
+      </PICTURE>`;
+      const template = parseOotpXml(xml, "front_only") as OotpTemplateDescriptor;
+      const canvas = new FakeCanvas();
+      const frame = fakeBitmap(180, 250, () => [20, 40, 80, 255]);
+      await drawOotpCard({
+        canvas: canvas as unknown as HTMLCanvasElement,
+        template,
+        card: batter(),
+        side: "front",
+        photo: null,
+        loadImage: async (filename) => (filename === "frame.png" ? (frame as unknown as CanvasImageSource) : null),
+      });
+      expect(canvas.drawCalls.some((call) => call.dw === 180 && call.dh === 250)).toBe(true);
+    } finally {
+      restore();
+    }
+  });
+
+  it("draws TEAM_LOGO_60 with no width/height at 60x60", async () => {
+    const restore = installCanvasMock();
+    try {
+      const xml = `<PICTURE width="223" height="311">
+        <ELEMENTS>
+          <ELEMENT type="image" x="21" y="235" zorder="50" content="TEAM_LOGO_60" />
+        </ELEMENTS>
+      </PICTURE>`;
+      const template = parseOotpXml(xml, "logo_only");
+      const canvas = new FakeCanvas();
+      await drawOotpCard({
+        canvas: canvas as unknown as HTMLCanvasElement,
+        template,
+        card: batter(),
+        side: "front",
+        photo: null,
+        loadImage: async () => null,
+      });
+      expect(canvas.arcs.some((radius) => radius === 29)).toBe(true);
+    } finally {
+      restore();
+    }
+  });
+
+  it("makes pure black multi-color trialpha pixels transparent and tints RGB channels", () => {
+    const restore = installCanvasMock();
+    try {
+      const source = fakeBitmap(4, 1, (x) => {
+        if (x === 0) return [0, 0, 0, 255];
+        if (x === 1) return [255, 0, 0, 255];
+        if (x === 2) return [0, 255, 0, 255];
+        return [0, 0, 255, 255];
+      });
+      const tinted = applyTrialpha(
+        source as unknown as CanvasImageSource,
+        4,
+        1,
+        "#112233",
+        "#445566",
+        "#778899",
+      ) as unknown as FakeCanvas;
+      expect(tinted.pixels[3]).toBe(0);
+      expect([tinted.pixels[4], tinted.pixels[5], tinted.pixels[6], tinted.pixels[7]]).toEqual([0x11, 0x22, 0x33, 255]);
+      expect([tinted.pixels[8], tinted.pixels[9], tinted.pixels[10], tinted.pixels[11]]).toEqual([0x44, 0x55, 0x66, 255]);
+      expect([tinted.pixels[12], tinted.pixels[13], tinted.pixels[14], tinted.pixels[15]]).toEqual([0x77, 0x88, 0x99, 255]);
+    } finally {
+      restore();
+    }
   });
 });
