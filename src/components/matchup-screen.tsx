@@ -5,6 +5,7 @@ import { DiceTables } from "@/components/dice-tables";
 import { ManualEntry } from "@/components/manual-entry";
 import { MlbPhotosToggle } from "@/components/mlb-photos-toggle";
 import { PlayerPlaque } from "@/components/player-plaque";
+import { PlayerStatsDialog } from "@/components/player-stats-dialog";
 import { ResultDialog } from "@/components/result-dialog";
 import { RulesNote } from "@/components/rules-note";
 import { speak, useVoice, type MicState } from "@/components/use-voice";
@@ -48,6 +49,7 @@ export function MatchupScreen({ samples }: { samples: readonly PlayerCard[] }) {
   const [lastSpoken, setLastSpoken] = useState(promptFor(initialPlayState, null));
   const [speakOn, setSpeakOn] = useState(true);
   const [openKey, setOpenKey] = useState(0);
+  const [statsCard, setStatsCard] = useState<PlayerCard | null>(null);
 
   const cards = useMemo(() => {
     const byId = new Map<string, PlayerCard>();
@@ -70,6 +72,8 @@ export function MatchupScreen({ samples }: { samples: readonly PlayerCard[] }) {
     compiled && play.roll1 !== null && play.roll2 !== null
       ? advantageWinner(peekCount(compiled, play.roll1).key, play.roll2)
       : null;
+
+  const closeStats = useCallback(() => setStatsCard(null), []);
 
   const commit = useCallback(
     (result: FlowResult, label?: string) => {
@@ -279,8 +283,22 @@ export function MatchupScreen({ samples }: { samples: readonly PlayerCard[] }) {
       </section>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <PlayerPlaque role="pitcher" cards={cards} selected={pitcher} onSelect={choosePitcher} onCard={remember} />
-        <PlayerPlaque role="batter" cards={cards} selected={batter} onSelect={chooseBatter} onCard={remember} />
+        <PlayerPlaque
+          role="pitcher"
+          cards={cards}
+          selected={pitcher}
+          onSelect={choosePitcher}
+          onCard={remember}
+          onOpenStats={setStatsCard}
+        />
+        <PlayerPlaque
+          role="batter"
+          cards={cards}
+          selected={batter}
+          onSelect={chooseBatter}
+          onCard={remember}
+          onOpenStats={setStatsCard}
+        />
       </div>
 
       <section className="board p-4" aria-live="polite">
@@ -405,6 +423,7 @@ export function MatchupScreen({ samples }: { samples: readonly PlayerCard[] }) {
 
       <RulesNote />
       <ResultDialog resolution={play.current} openKey={openKey} />
+      <PlayerStatsDialog card={statsCard} onClose={closeStats} />
     </div>
   );
 }

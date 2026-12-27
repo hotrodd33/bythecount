@@ -207,6 +207,24 @@ body {
   opacity: 0.8;
 }
 
+.player-name-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  text-decoration: underline;
+  text-decoration-color: var(--color-gold);
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.16em;
+}
+
+.player-name-link:hover {
+  color: var(--color-cardinal);
+}
+
 dialog {
   margin: auto;
   padding: 0;
@@ -216,6 +234,18 @@ dialog {
   max-width: min(40rem, calc(100vw - 1.5rem));
   max-height: calc(100dvh - 2rem);
   overflow: auto;
+}
+
+dialog.stats-dialog {
+  width: min(74rem, calc(100vw - 1.25rem));
+  max-width: min(74rem, calc(100vw - 1.25rem));
+}
+
+dialog.stats-dialog[open] {
+  padding: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 
 dialog[open] {
@@ -440,6 +470,65 @@ dialog::backdrop {
   padding: 0.08rem 0.45rem;
   font-size: 0.65rem;
   font-weight: 800;
+}
+
+.stats-sheet {
+  display: flex;
+  min-height: 0;
+  max-height: calc(100dvh - 2rem);
+  flex-direction: column;
+}
+
+.stats-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  background: var(--color-felt);
+  color: var(--color-cream);
+  padding: 1.1rem 1.25rem 1.2rem;
+}
+
+.stats-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.75rem 1.25rem 0;
+}
+
+.stats-tab {
+  min-height: 2.75rem;
+  border-radius: 999px;
+  background: var(--color-cream-deep);
+  padding: 0 1rem;
+  font-weight: 700;
+}
+
+.stats-tab-active {
+  background: var(--color-ink);
+  color: var(--color-cream);
+}
+
+.stats-body {
+  display: grid;
+  min-height: 0;
+  gap: 1rem;
+  overflow: auto;
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.stats-rail {
+  border-radius: 1rem;
+  background: var(--color-cream-deep);
+  padding: 1rem;
+}
+
+@media (min-width: 900px) {
+  .stats-body {
+    grid-template-columns: minmax(0, 1fr) 16.5rem;
+    align-items: start;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
