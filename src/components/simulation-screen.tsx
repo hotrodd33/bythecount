@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
+import { MlbPhotosToggle } from "@/components/mlb-photos-toggle";
+import { PlayerBaseballCard } from "@/components/player-baseball-card";
 import { PlayerStatsDialog } from "@/components/player-stats-dialog";
 import { useExtraCards } from "@/lib/data/extra-cards";
 import { PRESETS } from "@/lib/data/presets";
@@ -55,29 +57,41 @@ export function SimulationScreen({ samples }: { samples: readonly PlayerCard[] }
           line is the dice engine&apos;s line.
         </p>
         {pitcher && batter ? (
-          <p className="mt-2 font-bold">
-            <button
-              type="button"
-              className="player-name-link"
-              aria-haspopup="dialog"
-              aria-label={`View statistics and source for ${batter.name}`}
-              onClick={() => setStatsCard(batter)}
-            >
-              {batter.name}
-            </button>{" "}
-            vs{" "}
-            <button
-              type="button"
-              className="player-name-link"
-              aria-haspopup="dialog"
-              aria-label={`View statistics and source for ${pitcher.name}`}
-              onClick={() => setStatsCard(pitcher)}
-            >
-              {pitcher.name}
-            </button>
-            . {standPhrase(batter.bats, pitcher.throws)} against {pitcher.throws === "R" ? "RHP" : "LHP"}.
-          </p>
+          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-start">
+            <div className="flex flex-wrap gap-3">
+              <PlayerBaseballCard card={pitcher} compact />
+              <PlayerBaseballCard card={batter} compact />
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="font-bold">
+                <button
+                  type="button"
+                  className="player-name-link"
+                  aria-haspopup="dialog"
+                  aria-label={`View statistics and source for ${batter.name}`}
+                  onClick={() => setStatsCard(batter)}
+                >
+                  {batter.name}
+                </button>{" "}
+                vs{" "}
+                <button
+                  type="button"
+                  className="player-name-link"
+                  aria-haspopup="dialog"
+                  aria-label={`View statistics and source for ${pitcher.name}`}
+                  onClick={() => setStatsCard(pitcher)}
+                >
+                  {pitcher.name}
+                </button>
+                . {standPhrase(batter.bats, pitcher.throws)} against {pitcher.throws === "R" ? "RHP" : "LHP"}.
+              </p>
+              <p className="mt-1 text-sm text-muted">Click a name for statistics and the statistical source.</p>
+            </div>
+          </div>
         ) : null}
+        <div className="mt-3">
+          <MlbPhotosToggle />
+        </div>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           <label className="text-sm font-bold" htmlFor="sim-pitcher">
             Pitcher

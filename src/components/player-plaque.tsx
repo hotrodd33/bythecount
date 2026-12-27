@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { PlayerBaseballCard } from "@/components/player-baseball-card";
 import type { Hand, PlayerCard, Role, ThrowHand } from "@/lib/engine/types";
 
 interface SearchPerson {
@@ -127,39 +128,44 @@ export function PlayerPlaque({ role, cards, selected, onSelect, onCard, onOpenSt
 
   return (
     <article className="plaque p-4">
-      <p className="text-xs font-bold tracking-[0.18em] text-muted uppercase">{role}</p>
-      <h2 className="font-display text-4xl leading-none">
-        {selected ? (
-          <button
-            type="button"
-            className="player-name-link"
-            aria-haspopup="dialog"
-            aria-label={`View statistics and source for ${selected.name}`}
-            onClick={() => onOpenStats(selected)}
-          >
-            {selected.name}
-          </button>
-        ) : (
-          "Choose a player"
-        )}
-      </h2>
-      {selected ? (
-        <p className="mt-1 text-sm text-muted">Click the name for statistics and the statistical source.</p>
-      ) : null}
-      {selected ? (
-        <p className="mt-2 flex flex-wrap gap-2">
-          <span className="badge badge-hand">{selected.season}</span>
-          <span className={selected.source === "statcast" ? "badge badge-statcast" : "badge badge-retrosheet"}>
-            {selected.source === "statcast" ? "Statcast" : "Retrosheet"}
-          </span>
-          <span className="badge badge-hand">Bats {selected.bats}</span>
-          <span className="badge badge-hand">Throws {selected.throws}</span>
-          {selected.team ? <span className="badge badge-hand">{selected.team}</span> : null}
-          <span className="badge badge-hand">{selected.paCount.toLocaleString()} PA</span>
-        </p>
-      ) : (
-        <p className="mt-2 text-muted">Load a built-in card or look up a season.</p>
-      )}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        {selected ? <PlayerBaseballCard card={selected} /> : null}
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-bold tracking-[0.18em] text-muted uppercase">{role}</p>
+          <h2 className="font-display text-4xl leading-none">
+            {selected ? (
+              <button
+                type="button"
+                className="player-name-link"
+                aria-haspopup="dialog"
+                aria-label={`View statistics and source for ${selected.name}`}
+                onClick={() => onOpenStats(selected)}
+              >
+                {selected.name}
+              </button>
+            ) : (
+              "Choose a player"
+            )}
+          </h2>
+          {selected ? (
+            <p className="mt-1 text-sm text-muted">Click the name for statistics and the statistical source.</p>
+          ) : null}
+          {selected ? (
+            <p className="mt-2 flex flex-wrap gap-2">
+              <span className="badge badge-hand">{selected.season}</span>
+              <span className={selected.source === "statcast" ? "badge badge-statcast" : "badge badge-retrosheet"}>
+                {selected.source === "statcast" ? "Statcast" : "Retrosheet"}
+              </span>
+              <span className="badge badge-hand">Bats {selected.bats}</span>
+              <span className="badge badge-hand">Throws {selected.throws}</span>
+              {selected.team ? <span className="badge badge-hand">{selected.team}</span> : null}
+              <span className="badge badge-hand">{selected.paCount.toLocaleString()} PA</span>
+            </p>
+          ) : (
+            <p className="mt-2 text-muted">Load a built-in card or look up a season.</p>
+          )}
+        </div>
+      </div>
       <label className="mt-4 block text-sm font-bold" htmlFor={`${role}-card`}>
         Built-in {role} cards
       </label>

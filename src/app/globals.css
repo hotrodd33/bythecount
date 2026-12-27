@@ -268,6 +268,210 @@ dialog::backdrop {
   background: rgb(7 20 15 / 0.72);
 }
 
+.player-card {
+  position: relative;
+  display: grid;
+  width: 9.6rem;
+  flex: 0 0 auto;
+  overflow: hidden;
+  color: var(--color-ink);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.22);
+}
+
+.player-card-compact {
+  width: 7.4rem;
+}
+
+.player-card-photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #d9c9a3;
+}
+
+.player-card-photo img,
+.player-silhouette {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.player-card-plate {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.4rem 0.45rem 0.5rem;
+}
+
+.player-card-name {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  line-height: 1.05;
+}
+
+.player-card-compact .player-card-name {
+  font-size: 0.78rem;
+}
+
+.player-card-meta {
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.player-card-classic-1950s {
+  background: #f3e2b8;
+  border: 10px solid #efe0b8;
+  outline: 2px solid #c4a46a;
+  outline-offset: -7px;
+  border-radius: 0.35rem;
+}
+
+.player-card-classic-1950s .player-card-photo {
+  margin: 0.15rem;
+  box-shadow: inset 0 0 0 1px #8a7040;
+}
+
+.player-card-classic-1950s .player-card-plate {
+  background: #8f2d2d;
+  color: #f7f1e4;
+  clip-path: polygon(0 12%, 8% 0, 92% 0, 100% 12%, 100% 100%, 0 100%);
+  text-align: center;
+}
+
+.player-card-year {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  border-radius: 999px;
+  background: #f4ecd9;
+  color: #8f2d2d;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+.player-card-vintage-60s-70s {
+  background: #f7f1e1;
+  border: 9px solid #f4ead2;
+  border-radius: 0.2rem;
+}
+
+.player-card-vintage-60s-70s .player-card-plate {
+  background: #1d3f66;
+  color: #f7f1e4;
+  border-top: 8px solid #c6a15b;
+}
+
+.player-card-corner {
+  position: absolute;
+  top: 0.35rem;
+  left: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 999px;
+  background: #8f2d2d;
+  color: #f7f1e4;
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.player-card-woodgrain-1980s {
+  padding: 0.45rem;
+  border-radius: 0.25rem;
+  background:
+    repeating-linear-gradient(
+      92deg,
+      #8a5428 0 3px,
+      #a56a34 3px 6px,
+      #7a4922 6px 8px,
+      #b5793d 8px 11px
+    );
+}
+
+.player-card-woodgrain-1980s .player-card-photo,
+.player-card-woodgrain-1980s .player-card-plate {
+  background: #f4ecd9;
+}
+
+.player-card-woodgrain-1980s .player-card-plate {
+  margin-top: 0.3rem;
+  background: #1c1612;
+  color: #f4ecd9;
+}
+
+.player-card-ribbon {
+  position: absolute;
+  top: 0.55rem;
+  right: -1.4rem;
+  width: 5.2rem;
+  transform: rotate(32deg);
+  background: #8f2d2d;
+  color: #f7f1e4;
+  text-align: center;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.player-card-foil-1990s {
+  background: #1a2a24;
+  border: 3px solid #c6a15b;
+  box-shadow:
+    inset 0 0 0 1px #e6c77a,
+    0 10px 24px rgb(0 0 0 / 0.28);
+  border-radius: 0.45rem;
+  color: #f4ecd9;
+}
+
+.player-card-foil-1990s .player-card-photo {
+  margin: 0.4rem 0.4rem 0;
+  border: 1px solid #c6a15b;
+}
+
+.player-card-foil-1990s .player-card-plate {
+  padding-top: 0.45rem;
+}
+
+.player-card-foil-1990s .player-card-name {
+  letter-spacing: 0.02em;
+}
+
+.player-card-modern {
+  background: #10261c;
+  border-radius: 0.7rem;
+  color: #f4ecd9;
+}
+
+.player-card-modern .player-card-photo {
+  aspect-ratio: 3 / 4;
+}
+
+.player-card-modern .player-card-plate {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(180deg, transparent, rgb(7 20 15 / 0.88) 38%);
+  padding-top: 1.6rem;
+}
+
+.player-card-pill {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.4rem;
+  border-radius: 999px;
+  background: #e6c77a;
+  color: #1c1612;
+  padding: 0.08rem 0.45rem;
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
 .stats-sheet {
   display: flex;
   min-height: 0;

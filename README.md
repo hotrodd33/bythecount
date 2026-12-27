@@ -32,6 +32,10 @@ Retrosheet seasons use the event file's count field, which is the count before t
 
 The shipped cards are 2024 Aaron Judge, Shohei Ohtani, José Ramírez, Tarik Skubal, and Paul Skenes, plus 1995 Greg Maddux, 1997 Ken Griffey Jr., 1999 Pedro Martínez, and 2001 Barry Bonds.
 
+## Player photos
+
+Plaques show an era-matched baseball-card frame for the loaded season. Portraits come from optional local packs in `public/player-photos/` (year folders such as `1995/Greg_Maddux.jpg`, or a single-folder Facepack). Those image files stay gitignored. If no local file is found and **MLB live photos** is on, the app can use MLB's headshot CDN; otherwise it draws a built-in batter or pitcher silhouette. See `public/player-photos/README.md`.
+
 ## Slash line
 
 On `/simulation`, AB = PA − BB − HP. OBP = (H + BB + HP) / PA. Sac flies and sac bunts stay inside out buckets, so they remain in at-bats. Reached on error is not a hit and is not on base. Catcher interference is grouped with walks. That is the dice engine's line, and it will sit a little off a published MLB slash line for that reason.

@@ -42,3 +42,8 @@ next-env.d.ts
 
 # local data caches (sample cards in src/data are committed)
 .cache/
+
+# local player photo packs (never commit copyrighted images)
+/public/player-photos/*
+!/public/player-photos/README.md
+!/public/player-photos/.gitkeep

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { DiceTables } from "@/components/dice-tables";
 import { ManualEntry } from "@/components/manual-entry";
+import { MlbPhotosToggle } from "@/components/mlb-photos-toggle";
 import { PlayerPlaque } from "@/components/player-plaque";
 import { PlayerStatsDialog } from "@/components/player-stats-dialog";
 import { ResultDialog } from "@/components/result-dialog";
@@ -240,27 +241,30 @@ export function MatchupScreen({ samples }: { samples: readonly PlayerCard[] }) {
                 : "Pick a pitcher and a batter."}
             </p>
           </div>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Play mode">
-            <button
-              type="button"
-              className={`min-h-11 rounded-full px-4 font-bold ${play.mode === "step" ? "bg-ink text-cream" : "bg-cream-deep text-ink"}`}
-              aria-pressed={play.mode === "step"}
-              onClick={() => {
-                if (play.mode !== "step") commit(switchPlayMode(play, compiled));
-              }}
-            >
-              Step by step
-            </button>
-            <button
-              type="button"
-              className={`min-h-11 rounded-full px-4 font-bold ${play.mode === "oneshot" ? "bg-ink text-cream" : "bg-cream-deep text-ink"}`}
-              aria-pressed={play.mode === "oneshot"}
-              onClick={() => {
-                if (play.mode !== "oneshot") commit(switchPlayMode(play, compiled));
-              }}
-            >
-              One shot
-            </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <MlbPhotosToggle />
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Play mode">
+              <button
+                type="button"
+                className={`min-h-11 rounded-full px-4 font-bold ${play.mode === "step" ? "bg-ink text-cream" : "bg-cream-deep text-ink"}`}
+                aria-pressed={play.mode === "step"}
+                onClick={() => {
+                  if (play.mode !== "step") commit(switchPlayMode(play, compiled));
+                }}
+              >
+                Step by step
+              </button>
+              <button
+                type="button"
+                className={`min-h-11 rounded-full px-4 font-bold ${play.mode === "oneshot" ? "bg-ink text-cream" : "bg-cream-deep text-ink"}`}
+                aria-pressed={play.mode === "oneshot"}
+                onClick={() => {
+                  if (play.mode !== "oneshot") commit(switchPlayMode(play, compiled));
+                }}
+              >
+                One shot
+              </button>
+            </div>
           </div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
