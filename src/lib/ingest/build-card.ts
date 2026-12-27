@@ -163,7 +163,9 @@ export async function lookupCard(input: {
   if (input.retroId) {
     const person = loaded.roster.get(input.retroId);
     if (!person) throw new Error(`Retrosheet id ${input.retroId} is not on a ${season} roster.`);
-    return { kind: "card", build: await buildRetrosheetCard(person, season, role, loaded.files, loaded.roster) };
+    const build = await buildRetrosheetCard(person, season, role, loaded.files, loaded.roster);
+    if (input.mlbId) build.card.mlbId = input.mlbId;
+    return { kind: "card", build };
   }
   if (!input.mlbId) throw new Error("Choose a player before loading a historical season.");
   const person = await fetchPerson(input.mlbId);
@@ -186,5 +188,7 @@ export async function lookupCard(input: {
   }
   const matched = matches[0];
   if (!matched) throw new Error(`No ${season} Retrosheet player matches ${person.name}.`);
-  return { kind: "card", build: await buildRetrosheetCard(matched, season, role, loaded.files, loaded.roster) };
+  const build = await buildRetrosheetCard(matched, season, role, loaded.files, loaded.roster);
+  build.card.mlbId = person.mlbId;
+  return { kind: "card", build };
 }

@@ -39,6 +39,7 @@ export async function GET(request: Request) {
   const key = cardCacheKey({ mlbId, retroId, season, role });
   const cached = readCardCache(key);
   if (cached) {
+    if (mlbId && !cached.mlbId) cached.mlbId = mlbId;
     return Response.json({ card: cached, cached: "disk", source: cached.source });
   }
 
@@ -50,6 +51,7 @@ export async function GET(request: Request) {
         source: sourceForSeason(season),
       });
     }
+    if (mlbId && !result.build.card.mlbId) result.build.card.mlbId = mlbId;
     writeCardCache(key, result.build.card);
     return Response.json(
       { card: result.build.card, cached: "fresh", source: result.build.card.source },

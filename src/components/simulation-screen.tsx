@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { MlbPhotosToggle } from "@/components/mlb-photos-toggle";
+import { PlayerBaseballCard } from "@/components/player-baseball-card";
 import { useExtraCards } from "@/lib/data/extra-cards";
 import { PRESETS } from "@/lib/data/presets";
 import { cardById } from "@/lib/data/sample";
@@ -52,11 +54,20 @@ export function SimulationScreen({ samples }: { samples: readonly PlayerCard[] }
           line is the dice engine&apos;s line.
         </p>
         {pitcher && batter ? (
-          <p className="mt-2 font-bold">
-            {batter.name} vs {pitcher.name}. {standPhrase(batter.bats, pitcher.throws)} against{" "}
-            {pitcher.throws === "R" ? "RHP" : "LHP"}.
-          </p>
+          <>
+            <p className="mt-2 font-bold">
+              {batter.name} vs {pitcher.name}. {standPhrase(batter.bats, pitcher.throws)} against{" "}
+              {pitcher.throws === "R" ? "RHP" : "LHP"}.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-3">
+              <PlayerBaseballCard card={pitcher} compact />
+              <PlayerBaseballCard card={batter} compact />
+            </div>
+          </>
         ) : null}
+        <div className="mt-3">
+          <MlbPhotosToggle />
+        </div>
         <div className="mt-4 grid gap-3 md:grid-cols-3">
           <label className="text-sm font-bold" htmlFor="sim-pitcher">
             Pitcher
