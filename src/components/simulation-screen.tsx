@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { PlayerStatsDialog } from "@/components/player-stats-dialog";
 import { useExtraCards } from "@/lib/data/extra-cards";
 import { PRESETS } from "@/lib/data/presets";
 import { cardById } from "@/lib/data/sample";
@@ -18,6 +19,8 @@ export function SimulationScreen({ samples }: { samples: readonly PlayerCard[] }
   const [batterId, setBatterId] = useState(PRESETS[0]?.batterId ?? "");
   const [plates, setPlates] = useState<(typeof SIZES)[number]>(1000);
   const [result, setResult] = useState<SimulationResult | null>(null);
+  const [statsCard, setStatsCard] = useState<PlayerCard | null>(null);
+  const closeStats = useCallback(() => setStatsCard(null), []);
 
   const cards = useMemo(() => {
     const byId = new Map<string, PlayerCard>();
@@ -53,8 +56,26 @@ export function SimulationScreen({ samples }: { samples: readonly PlayerCard[] }
         </p>
         {pitcher && batter ? (
           <p className="mt-2 font-bold">
-            {batter.name} vs {pitcher.name}. {standPhrase(batter.bats, pitcher.throws)} against{" "}
-            {pitcher.throws === "R" ? "RHP" : "LHP"}.
+            <button
+              type="button"
+              className="player-name-link"
+              aria-haspopup="dialog"
+              aria-label={`View statistics and source for ${batter.name}`}
+              onClick={() => setStatsCard(batter)}
+            >
+              {batter.name}
+            </button>{" "}
+            vs{" "}
+            <button
+              type="button"
+              className="player-name-link"
+              aria-haspopup="dialog"
+              aria-label={`View statistics and source for ${pitcher.name}`}
+              onClick={() => setStatsCard(pitcher)}
+            >
+              {pitcher.name}
+            </button>
+            . {standPhrase(batter.bats, pitcher.throws)} against {pitcher.throws === "R" ? "RHP" : "LHP"}.
           </p>
         ) : null}
         <div className="mt-4 grid gap-3 md:grid-cols-3">
@@ -202,6 +223,8 @@ export function SimulationScreen({ samples }: { samples: readonly PlayerCard[] }
           </table>
         </section>
       ) : null}
+
+      <PlayerStatsDialog card={statsCard} onClose={closeStats} />
     </div>
   );
 }
