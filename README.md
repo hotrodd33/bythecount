@@ -34,7 +34,7 @@ The shipped cards are 2024 Aaron Judge, Shohei Ohtani, José Ramírez, Tarik Sku
 
 ## Player photos
 
-Plaques show an era-matched baseball-card frame for the loaded season. Portraits come from optional local packs in `public/player-photos/` (year folders such as `1995/Greg_Maddux.jpg`, or a single-folder Facepack). Those image files stay gitignored. If no local file is found and **MLB live photos** is on, the app can use MLB's headshot CDN; otherwise it draws a built-in batter or pitcher silhouette. See `public/player-photos/README.md`.
+Plaques show a baseball-card frame matched to the loaded season: 1950s classic and 1960s–70s vintage frames before 1980, a distinct layout for every year from 1980 through 1999, then early-2000s foil and modern frames. The frames are original CSS recreations and do not use league or card-brand logos. Portraits come from optional local packs in `public/player-photos/` (year folders such as `1995/Greg_Maddux.jpg`, or a single-folder Facepack). Those image files stay gitignored. If no local file is found and **MLB live photos** is on, the app can use MLB's headshot CDN; otherwise it draws a built-in batter or pitcher silhouette. See `public/player-photos/README.md`.
 
 ## Slash line
 

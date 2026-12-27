@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./card-layouts.css";
 
 @theme inline {
   --font-sans: var(--font-source), "Avenir Next", "Segoe UI", sans-serif;
