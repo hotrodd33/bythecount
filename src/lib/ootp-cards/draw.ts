@@ -4,6 +4,8 @@ import { paletteForTeam } from "@/lib/ootp-cards/colors";
 import { mapOotpFont, safeFontSizes } from "@/lib/ootp-cards/fonts";
 import {
   buildTokenMap,
+  LOGO_TOKEN,
+  logoTokenSize,
   normalizeCardText,
   resolveColorToken,
   substituteTokens,
@@ -27,8 +29,6 @@ export interface DrawCardOptions {
   photo: CanvasImageSource | null;
   loadImage: (filename: string) => Promise<CanvasImageSource | null>;
 }
-
-const LOGO_TOKEN = /^(TEAM_LOGO|LEAGUE_LOGO)(?:_(25|40|50|60|90|110))?$/i;
 
 function cropForSide(template: OotpTemplateDescriptor, side: OotpCardSide): CropRect {
   if (side === "back" && template.backCrop) return template.backCrop;
@@ -57,6 +57,32 @@ export async function defaultLoadCardImage(filename: string): Promise<CanvasImag
   return loadHtmlImage(`/api/ootp-cards/image/${encoded}`);
 }
 
+export function sourceWidth(source: CanvasImageSource): number {
+  if ("naturalWidth" in source && Number(source.naturalWidth) > 0) return Number(source.naturalWidth);
+  if ("width" in source) return Number(source.width) || 0;
+  return 0;
+}
+
+export function sourceHeight(source: CanvasImageSource): number {
+  if ("naturalHeight" in source && Number(source.naturalHeight) > 0) return Number(source.naturalHeight);
+  if ("height" in source) return Number(source.height) || 0;
+  return 0;
+}
+
+function resolveDrawSize(
+  element: OotpImageElement,
+  content: string,
+  image: CanvasImageSource | null,
+): { width: number; height: number } {
+  const logoSize = logoTokenSize(content);
+  const fallbackWidth = logoSize ?? (image ? sourceWidth(image) : 0);
+  const fallbackHeight = logoSize ?? (image ? sourceHeight(image) : 0);
+  return {
+    width: element.width > 0 ? element.width : fallbackWidth,
+    height: element.height > 0 ? element.height : fallbackHeight,
+  };
+}
+
 function drawCover(
   ctx: CanvasRenderingContext2D,
   source: CanvasImageSource,
@@ -65,18 +91,8 @@ function drawCover(
   dw: number,
   dh: number,
 ): void {
-  const sw =
-    "naturalWidth" in source && Number(source.naturalWidth) > 0
-      ? Number(source.naturalWidth)
-      : "width" in source
-        ? Number(source.width)
-        : dw;
-  const sh =
-    "naturalHeight" in source && Number(source.naturalHeight) > 0
-      ? Number(source.naturalHeight)
-      : "height" in source
-        ? Number(source.height)
-        : dh;
+  const sw = sourceWidth(source) || dw;
+  const sh = sourceHeight(source) || dh;
   if (!sw || !sh || dw <= 0 || dh <= 0) return;
   const scale = Math.max(dw / sw, dh / sh);
   const cw = dw / scale;
@@ -142,7 +158,11 @@ function drawLogoBadge(
   ctx.restore();
 }
 
-function applyTrialpha(
+function clampByte(value: number): number {
+  return Math.max(0, Math.min(255, Math.round(value)));
+}
+
+export function applyTrialpha(
   source: CanvasImageSource,
   width: number,
   height: number,
@@ -179,10 +199,15 @@ function applyTrialpha(
       const ar = sr / 255;
       const ag = sg / 255;
       const ab = sb / 255;
-      data[i] = Math.min(255, Math.round(tintR.r * ar + tintG.r * ag + tintB.r * ab));
-      data[i + 1] = Math.min(255, Math.round(tintR.g * ar + tintG.g * ag + tintB.g * ab));
-      data[i + 2] = Math.min(255, Math.round(tintR.b * ar + tintG.b * ag + tintB.b * ab));
-      data[i + 3] = sa;
+      const coverage = Math.min(1, ar + ag + ab);
+      if (coverage <= 0) {
+        data[i + 3] = 0;
+      } else {
+        data[i] = clampByte((tintR.r * ar + tintG.r * ag + tintB.r * ab) / coverage);
+        data[i + 1] = clampByte((tintR.g * ar + tintG.g * ag + tintB.g * ab) / coverage);
+        data[i + 2] = clampByte((tintR.b * ar + tintG.b * ag + tintB.b * ab) / coverage);
+        data[i + 3] = Math.round(sa * coverage);
+      }
     }
   }
   ctx.putImageData(image, 0, 0);
@@ -201,28 +226,34 @@ async function drawImageElement(
   if (!content || content.includes("[%")) return;
 
   if (/^PICTURE$/i.test(content)) {
-    if (photo) drawCover(ctx, photo, element.x, element.y, element.width, element.height);
-    else drawSilhouette(ctx, card, element.x, element.y, element.width, element.height);
+    const pictureSize = resolveDrawSize(element, content, photo);
+    if (photo) drawCover(ctx, photo, element.x, element.y, pictureSize.width, pictureSize.height);
+    else drawSilhouette(ctx, card, element.x, element.y, pictureSize.width, pictureSize.height);
     return;
   }
 
   if (LOGO_TOKEN.test(content)) {
-    drawLogoBadge(ctx, card, element.x, element.y, element.width, element.height, /^LEAGUE_LOGO/i.test(content));
+    const logoSize = resolveDrawSize(element, content, null);
+    drawLogoBadge(ctx, card, element.x, element.y, logoSize.width, logoSize.height, /^LEAGUE_LOGO/i.test(content));
     return;
   }
 
   const image = await loadImage(content);
   if (!image) return;
 
-  const red = element.trialphaRed ? resolveColorToken(element.trialphaRed, tokens) : null;
-  const green = element.trialphaGreen ? resolveColorToken(element.trialphaGreen, tokens) : null;
-  const blue = element.trialphaBlue ? resolveColorToken(element.trialphaBlue, tokens) : null;
-  if (red && green && blue) {
-    const tinted = applyTrialpha(image, element.width, element.height, red, green, blue);
-    ctx.drawImage(tinted, element.x, element.y, element.width, element.height);
+  const drawSize = resolveDrawSize(element, content, image);
+  if (drawSize.width <= 0 || drawSize.height <= 0) return;
+
+  const hasTrialpha = Boolean(element.trialphaRed || element.trialphaGreen || element.trialphaBlue);
+  if (hasTrialpha) {
+    const red = resolveColorToken(element.trialphaRed ?? "#000000", tokens);
+    const green = resolveColorToken(element.trialphaGreen ?? "#000000", tokens);
+    const blue = resolveColorToken(element.trialphaBlue ?? "#000000", tokens);
+    const tinted = applyTrialpha(image, drawSize.width, drawSize.height, red, green, blue);
+    ctx.drawImage(tinted, element.x, element.y, drawSize.width, drawSize.height);
     return;
   }
-  ctx.drawImage(image, element.x, element.y, element.width, element.height);
+  ctx.drawImage(image, element.x, element.y, drawSize.width, drawSize.height);
 }
 
 function drawTextElement(

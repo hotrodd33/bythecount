@@ -5,6 +5,15 @@ import { paletteForTeam } from "@/lib/ootp-cards/colors";
 
 const TOKEN = /\[%([^\]]+)\]/g;
 
+export const LOGO_TOKEN = /^(TEAM_LOGO|LEAGUE_LOGO)(?:_(25|40|50|60|90|110))?$/i;
+
+/** Pixel size encoded in OOTP logo tokens such as `TEAM_LOGO_60`. Bare tokens default to 60. */
+export function logoTokenSize(content: string): number | null {
+  const match = content.trim().match(LOGO_TOKEN);
+  if (!match) return null;
+  return match[2] ? Number(match[2]) : 60;
+}
+
 const TOKEN_ALIASES: Record<string, string> = {
   "CAREER-L": "CAREER_L",
   "SEASON-L": "SEASON_L",

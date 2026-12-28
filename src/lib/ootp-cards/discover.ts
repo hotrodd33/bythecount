@@ -92,7 +92,7 @@ export function parseTemplateFilename(filename: string, relativePath: string, in
       inHofFolder,
     };
   }
-  const leadingYear = stem.match(/^(\d{4})[_-](.+)$/);
+  const leadingYear = stem.match(/^(\d{4})[\s_-]+(.+)$/);
   if (leadingYear) {
     return {
       filename,

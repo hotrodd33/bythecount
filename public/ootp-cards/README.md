@@ -34,6 +34,7 @@ Turn **OOTP card templates** off on the matchup or simulation screen to keep usi
 ## Year matching
 
 - Exact year: `default_1986.xml`
+- Leading year with a space, underscore, or hyphen: `1986 Fleer_500_hr.xml`
 - Inclusive range: `default_1871-1886.xml`
 - Priority: exact year, then the narrowest matching range, then an undated `default.xml`
 - Default lookup uses the player’s **season year**. From 1947 on, many historical packs name the file one year before the printed set (`default_1986.xml` = 1987 Topps). Use the **Printed set year** toggle to look up `season - 1` when you want the design printed for that season.

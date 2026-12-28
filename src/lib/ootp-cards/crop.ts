@@ -1,4 +1,5 @@
 import type { AlphaBounds } from "@/lib/ootp-cards/png-bounds";
+import { logoTokenSize } from "@/lib/ootp-cards/tokens";
 import type { CropRect, OotpElement } from "@/lib/ootp-cards/types";
 
 export interface CropInput {
@@ -32,13 +33,41 @@ function unionRects(rects: CropRect[]): CropRect | null {
   return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
 }
 
-function elementRect(element: OotpElement): CropRect {
+function resolvedElementSize(element: OotpElement): { width: number; height: number } {
+  if (element.width > 0 && element.height > 0) {
+    return { width: element.width, height: element.height };
+  }
+  if (element.type === "image") {
+    const logoSize = logoTokenSize(element.content);
+    if (logoSize) {
+      return {
+        width: element.width > 0 ? element.width : logoSize,
+        height: element.height > 0 ? element.height : logoSize,
+      };
+    }
+  }
+  return { width: element.width, height: element.height };
+}
+
+function elementRect(element: OotpElement): CropRect | null {
+  const size = resolvedElementSize(element);
+  // Unsized frame PNGs should not collapse crop bounds to a 1×1 rect.
+  if (size.width <= 0 || size.height <= 0) return null;
   return {
     x: element.x,
     y: element.y,
-    width: Math.max(1, element.width),
-    height: Math.max(1, element.height),
+    width: size.width,
+    height: size.height,
   };
+}
+
+function elementCenterX(element: OotpElement): number {
+  const size = resolvedElementSize(element);
+  return element.x + Math.max(0, size.width) / 2;
+}
+
+function rectsFor(elements: readonly OotpElement[]): CropRect[] {
+  return elements.map(elementRect).filter((rect): rect is CropRect => rect !== null);
 }
 
 function commentSuggestsBack(comments: readonly string[]): boolean {
@@ -63,12 +92,12 @@ export function computeCardCrops(input: CropInput): {
   }
 
   const split = defaultSplit(width);
-  const frontElements = elements.filter((element) => element.x + element.width / 2 < split);
-  const backElements = elements.filter((element) => element.x + element.width / 2 >= split);
+  const frontElements = elements.filter((element) => elementCenterX(element) < split);
+  const backElements = elements.filter((element) => elementCenterX(element) >= split);
   const hasRightHalf = backElements.length > 0 || commentSuggestsBack(comments);
 
   if (!hasRightHalf) {
-    const frontUnion = unionRects(frontElements.map(elementRect));
+    const frontUnion = unionRects(rectsFor(frontElements));
     return {
       frontCrop: clampRect(frontUnion ?? full, width, height),
       backCrop: null,
@@ -76,8 +105,8 @@ export function computeCardCrops(input: CropInput): {
     };
   }
 
-  let frontCrop = unionRects(frontElements.map(elementRect)) ?? { x: 0, y: 0, width: split, height };
-  let backCrop = unionRects(backElements.map(elementRect)) ?? {
+  let frontCrop = unionRects(rectsFor(frontElements)) ?? { x: 0, y: 0, width: split, height };
+  let backCrop = unionRects(rectsFor(backElements)) ?? {
     x: split,
     y: 0,
     width: width - split,
@@ -112,6 +141,11 @@ export function computeCardCrops(input: CropInput): {
       height: Math.max(frontCrop.height, height - Math.min(frontCrop.y, 0)),
     };
     if (backCrop.x > split) backCrop = { ...backCrop, x: split, width: backCrop.width + (backCrop.x - split) };
+    backCrop = {
+      ...backCrop,
+      y: Math.min(backCrop.y, 0),
+      height: Math.max(backCrop.height, height - Math.min(backCrop.y, 0)),
+    };
   }
 
   return {
@@ -126,9 +160,12 @@ export function cropContainsPoint(crop: CropRect, x: number, y: number): boolean
 }
 
 export function elementIntersectsCrop(element: OotpElement, crop: CropRect): boolean {
+  const size = resolvedElementSize(element);
+  const width = size.width > 0 ? size.width : 1;
+  const height = size.height > 0 ? size.height : 1;
   return !(
-    element.x + element.width <= crop.x ||
-    element.y + element.height <= crop.y ||
+    element.x + width <= crop.x ||
+    element.y + height <= crop.y ||
     element.x >= crop.x + crop.width ||
     element.y >= crop.y + crop.height
   );
